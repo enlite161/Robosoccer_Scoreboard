@@ -1,15 +1,30 @@
 body {
     font-family: Arial, sans-serif;
-    /*background-image: url(https://www.shinga-farm.com/common/images/upload/2019/05/mbot-play-soccer.jpg.webp);
+    background-image: url(https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwallpaper-house.com%2Fdata%2Fout%2F7%2Fwallpaper2you_150866.jpg&f=1&nofb=1&ipt=d9431029f90f3db3ca6ac20d6784bb29a85da923d928a42dfc5459e7af6d16d3&ipo=images);
     background-repeat: no-repeat;
     background-attachment: fixed;
-    background-size: cover;*/
+    background-size: cover;
 }
 
-#main-scoreboard, #updater {
+#scoreboard, #control-panel {
     background-color: rgb(89, 89, 89);
+    border: 2px solid black;
     display: flex;
-    margin: 0, auto;
+    margin: 30px, 10px;
     padding: 20px;
     align-items: center;
+    text-align: center;
+    justify-content: space-evenly;
+}
+
+/*
+#scoreboard div, #control-panel div {
+    
+}
+*/
+
+#team1, #team2 {
+    background-color: rgb(128, 128, 128);
+    border: 1px solid black;
+    padding: 10px;
 }
