@@ -1,0 +1,15 @@
+body {
+    font-family: Arial, sans-serif;
+    /*background-image: url(https://www.shinga-farm.com/common/images/upload/2019/05/mbot-play-soccer.jpg.webp);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: cover;*/
+}
+
+#main-scoreboard, #updater {
+    background-color: rgb(89, 89, 89);
+    display: flex;
+    margin: 0, auto;
+    padding: 20px;
+    align-items: center;
+}
