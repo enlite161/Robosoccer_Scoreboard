@@ -1,5 +1,10 @@
 let t1points = document.getElementById("team1-score");
 let t2points = document.getElementById("team2-score");
+const time = document.getElementById("time");
+
+let isRunning = false; // Prevents multiple instances of mainFunction(); running if you spam the Start button
+let isPaused = false;
+let isReset = false;
 
 // console.log(timeSplit);
 
@@ -22,30 +27,67 @@ const resetPoints = (pointValue) => {
 
 
 const startTime = () => {
-    let time = document.getElementById("time");
-
     async function mainFunction() {
-        return new Promise((resolve) => { // Loop is a promise, so that it can be broken via resolving
-            
+        return new Promise((resolve) => { // The way this loops is this function is a promise, so that it can be broken via resolving
+
             const loop = async () => { // Defines the secondary function we run in a loop
                 const timeSplit = time.textContent.split(":");
                 let minutes = Number(timeSplit[0]);
                 let seconds = Number(timeSplit[1]);
 
-                if (minutes == 0) {
-                    resolve(); // Ends the promise loop
+
+                if (isPaused) {
+                    await setTimeout(loop, 1000);
+                }
+                else if (isReset){
+                    time.textContent = '10:00';
+                    isRunning = false;
+                    isReset = false;
+                    resolve();
+                }
+                else if (minutes > 0 && seconds == 0) {
+                    minutes -= 1;
+                    seconds = 59;
+
+                    time.textContent = minutes + ':' + seconds;
+                    await setTimeout(loop, 1000);
+                }
+                else if (minutes == 0 && seconds == 0) {
+                    resolve(); // resolve(); ends the promise loop when time is done
+                }
+                else if (seconds > 0) {
+                    seconds -= 1;
+                    time.textContent = minutes + ':' + seconds;
+                    await setTimeout(loop, 1000); // Loop logic. Keeps repeating the function every 1 s until resolved
                 }
                 else {
-                    minutes -= 1;
-                    time.textContent = minutes + ':' + seconds;
-                    await setTimeout(loop, 1000); // Loop logic. Keeps repeating the function every 1 ms until resolved
+                    console.log(`Tf happened??`);
+                    await setTimeout(loop, 5000);
                 }
             }
             loop(); // Starts the secondary function
         });
     }
 
-    mainFunction();
+    if (!isRunning) {
+        mainFunction(); // This is what STARTS the loop
+        isRunning = true;
+        console.log('Loop has started chat');
+    }
+    console.log('WHOOPS, function aint running');
+}
+
+const pauseTime = async () => {
+    if (!isPaused) {
+        isPaused = true;
+    }
+    else {
+        isPaused = false;
+    }
+}
+
+const resetTime = async () => {
+    if (!isReset) isReset = true;
 }
 
 
@@ -59,7 +101,5 @@ document.getElementById("team2-minus").addEventListener("click", () => { decreas
 document.getElementById("team2-reset").addEventListener("click", () => { resetPoints(t2points) });
 
 document.getElementById("time-start").addEventListener("click", startTime);
-/*
 document.getElementById("time-pause").addEventListener("click", pauseTime);
 document.getElementById("time-reset").addEventListener("click", resetTime);
-*/

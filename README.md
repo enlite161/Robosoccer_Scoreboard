@@ -6,8 +6,9 @@ This will be composed of a simple score readout between two teams, time control,
 
 <br>
 
-TO-DO:
+# TO-DO:
 
 • Make it less ugly
-• Finish the timer functionality
+• Make the team names and time limit adjustable
+• Format the timer properly
 • Make the screens adaptable, like with em instead of px (low priority) 
