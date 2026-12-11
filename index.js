@@ -2,11 +2,12 @@ let t1points = document.getElementById("team1-score");
 let t2points = document.getElementById("team2-score");
 const time = document.getElementById("time");
 
+//const matchTime = '5:00';
+//let time.textContent = matchTime;
+
 let isRunning = false; // Prevents multiple instances of mainFunction(); running if you spam the Start button
 let isPaused = false;
 let isReset = false;
-
-// console.log(timeSplit);
 
 
 const increasePoints = (pointValue) => {
@@ -40,7 +41,7 @@ const startTime = () => {
                     await setTimeout(loop, 1000);
                 }
                 else if (isReset){
-                    time.textContent = '10:00';
+                    time.textContent = '5:00';
                     isRunning = false;
                     isReset = false;
                     resolve();
@@ -52,13 +53,21 @@ const startTime = () => {
                     time.textContent = minutes + ':' + seconds;
                     await setTimeout(loop, 1000);
                 }
-                else if (minutes == 0 && seconds == 0) {
-                    resolve(); // resolve(); ends the promise loop when time is done
-                }
-                else if (seconds > 0) {
+                else if (seconds >= 10) {
+                    console.log('above 10: ' + seconds);
                     seconds -= 1;
                     time.textContent = minutes + ':' + seconds;
                     await setTimeout(loop, 1000); // Loop logic. Keeps repeating the function every 1 s until resolved
+                }
+                else if (seconds > 0 && seconds < 10) {
+                    console.log('less than 10: ' + seconds)
+                    seconds -= 1;
+                    seconds = "0" + String(seconds);
+                    time.textContent = minutes + ':' + seconds;
+                    await setTimeout(loop, 1000); // Loop logic. Keeps repeating the function every 1 s until resolved
+                }
+                else if (minutes == 0 && seconds == 0) {
+                    resolve(); // resolve(); ends the promise loop when time is done
                 }
                 else {
                     console.log(`Tf happened??`);
