@@ -9,6 +9,7 @@
 
 const t1points = document.getElementById("team1-score");
 const t2points = document.getElementById("team2-score");
+const time = document.getElementById("time");
 
 
 //const matchTime = '5:00';
@@ -42,18 +43,19 @@ const startTime = () => {
 
             // ===== FORMATTING & TIMER PROGRESSION FUNCTION =====
             const formatTimeAndProgressTimer = async (callback, minutes, seconds) => {
-                if (seconds > 10){
-                    seconds -= 1;
-                }
-                else if (minutes > 0 && seconds == 0) { // To prevent -1 seconds
+                if (minutes > 0 && seconds == 0) { // To prevent -1 seconds
                     minutes -= 1;
                     seconds = 59;
+
+                    if (minutes <= 10) minutes = "0" + String(minutes); // If either seconds or min are less than 0, add a 0 at the front, for formatting
                 }
-                else if (seconds > 0 && seconds <= 10) {
+                else if (seconds > 0) {
                     seconds -= 1;
-                    seconds = "0" + String(seconds);
+                    if (minutes <= 10) minutes = "0" + String(minutes);
+                    if (seconds <= 10) seconds = "0" + String(seconds);
                 }
-                else{
+                
+                else {
                     console.log(`Tf happened??`);
                     await setTimeout(callback, 5000);
                 }
@@ -74,7 +76,7 @@ const startTime = () => {
                     await setTimeout(loop, 1000);
                 }
                 else if (isReset) { // Activates if reset button is pressed
-                    time.textContent = '5:00';
+                    time.textContent = '05:00';
                     isRunning = false;
                     isReset = false;
                     resolve();
