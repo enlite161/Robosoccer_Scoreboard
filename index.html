@@ -16,6 +16,7 @@
   <header class="header">
     <nav>
       <a href="index.html" aria-current="page">Scoreboard</a>
+      <a href="history.html">History</a>
     </nav>
     <button type="button" id="theme-toggle">Light mode</button>
   </header>
@@ -72,6 +73,14 @@
       </div>
     </div>
   </main>
+
+  <!-- Winner screen -->
+  <dialog id="winner" aria-labelledby="winner-text">
+    <div id="confetti" aria-hidden="true"></div>
+    <h2 id="winner-text"></h2>
+    <p id="winner-score"></p>
+    <button type="button" id="winner-close" class="primary">Back to scoreboard</button>
+  </dialog>
 
   <script src="index.js" defer></script>
 </body>

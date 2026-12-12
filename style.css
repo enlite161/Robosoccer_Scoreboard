@@ -195,8 +195,8 @@ main {
 
 /* ===== TOP TITLE ===== */
 .title {
-    color: #fff;
-    background: #17272a; /* stays dark so white text shows in light mode too */
+    color: var(--text);
+    background: var(--surface);
     border-bottom: 4px solid var(--accent);
     border-radius: var(--radius);
     padding: 10px;
@@ -204,3 +204,49 @@ main {
     font-size: clamp(1.2rem, 4vw, 2.5rem);
     letter-spacing: 0.08em;
 }
+
+/* ===== WINNER SCREEN ===== */
+#winner {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 24px;
+    overflow: hidden;
+    text-align: center;
+    color: var(--on-team);
+    background: var(--winner-color);
+}
+
+#winner[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    animation: reveal 0.7s ease-out;
+}
+
+#winner-text { font-size: clamp(2rem, 8vw, 7rem); overflow-wrap: anywhere; position: relative; }
+#winner-score { font-size: clamp(1.2rem, 3vw, 2.2rem); position: relative; }
+#winner button { position: relative; background: #fff; color: #111; }
+#winner button:focus-visible { outline-color: #fff; }
+
+#confetti span {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 18px;
+    animation: fall linear infinite;
+}
+
+@keyframes reveal { from { clip-path: circle(0); } to { clip-path: circle(100%); } }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* ===== HISTORY PAGE ===== */
+.panel { background: var(--surface); border-radius: var(--radius); padding: 16px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 10px; border-bottom: 1px solid var(--line); }
+.history-actions { display: flex; flex-wrap: wrap; gap: 8px; }
