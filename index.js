@@ -1,6 +1,15 @@
-let t1points = document.getElementById("team1-score");
-let t2points = document.getElementById("team2-score");
-const time = document.getElementById("time");
+/** Main JS file for handling the script logic
+ * Actually y'know what, I'll write better documentation once ts is actually done
+ * Basta, the timer mainly hinges on using a Promise Loop, or running a function repeatedly until a resolve() is called
+ */
+
+// Lowkey dont really know the point of separating the files much
+// I'll figure out a combo or whatever
+
+
+const t1points = document.getElementById("team1-score");
+const t2points = document.getElementById("team2-score");
+
 
 //const matchTime = '5:00';
 //let time.textContent = matchTime;
@@ -31,47 +40,50 @@ const startTime = () => {
     async function mainFunction() {
         return new Promise((resolve) => { // The way this loops is this function is a promise, so that it can be broken via resolving
 
+            // ===== FORMATTING & TIMER PROGRESSION FUNCTION =====
+            const formatTimeAndProgressTimer = async (callback, minutes, seconds) => {
+                if (seconds > 10){
+                    seconds -= 1;
+                }
+                else if (minutes > 0 && seconds == 0) { // To prevent -1 seconds
+                    minutes -= 1;
+                    seconds = 59;
+                }
+                else if (seconds > 0 && seconds <= 10) {
+                    seconds -= 1;
+                    seconds = "0" + String(seconds);
+                }
+                else{
+                    console.log(`Tf happened??`);
+                    await setTimeout(callback, 5000);
+                }
+
+                time.textContent = minutes + ':' + seconds;
+                await setTimeout(callback, 1000); // Loop logic. Keeps repeating the function every 1 s until resolved
+            }
+
+
+            // ===== MAIN LOOPING FUNCTION =====
             const loop = async () => { // Defines the secondary function we run in a loop
                 const timeSplit = time.textContent.split(":");
                 let minutes = Number(timeSplit[0]);
                 let seconds = Number(timeSplit[1]);
 
 
-                if (isPaused) {
+                if (isPaused) { // Activates if pause button is pressed
                     await setTimeout(loop, 1000);
                 }
-                else if (isReset){
+                else if (isReset) { // Activates if reset button is pressed
                     time.textContent = '5:00';
                     isRunning = false;
                     isReset = false;
                     resolve();
                 }
-                else if (minutes > 0 && seconds == 0) {
-                    minutes -= 1;
-                    seconds = 59;
-
-                    time.textContent = minutes + ':' + seconds;
-                    await setTimeout(loop, 1000);
-                }
-                else if (seconds >= 10) {
-                    console.log('above 10: ' + seconds);
-                    seconds -= 1;
-                    time.textContent = minutes + ':' + seconds;
-                    await setTimeout(loop, 1000); // Loop logic. Keeps repeating the function every 1 s until resolved
-                }
-                else if (seconds > 0 && seconds < 10) {
-                    console.log('less than 10: ' + seconds)
-                    seconds -= 1;
-                    seconds = "0" + String(seconds);
-                    time.textContent = minutes + ':' + seconds;
-                    await setTimeout(loop, 1000); // Loop logic. Keeps repeating the function every 1 s until resolved
-                }
                 else if (minutes == 0 && seconds == 0) {
                     resolve(); // resolve(); ends the promise loop when time is done
                 }
-                else {
-                    console.log(`Tf happened??`);
-                    await setTimeout(loop, 5000);
+                else { // Any other case would have to deal with the formatting, or is an exception
+                    formatTimeAndProgressTimer(loop, minutes, seconds);
                 }
             }
             loop(); // Starts the secondary function
