@@ -1,128 +1,178 @@
-/** Main JS file for handling the script logic
- * Actually y'know what, I'll write better documentation once ts is actually done
- * Basta, the timer mainly hinges on using a Promise Loop, or running a function repeatedly until a resolve() is called
+/** Scoreboard logic
+ * Timer: instead of a Promise loop, we remember WHEN the match should end
+ * and redraw a few times a second. This stays accurate even if the tab lags.
  */
 
-// Lowkey dont really know the point of separating the files much
-// I'll figure out a combo or whatever
+const $ = (id) => document.getElementById(id);
+
+const t1points = $("team1-score");
+const t2points = $("team2-score");
+const time = $("time");
+
+// ===== SAVED SETTINGS (theme, names, match length) =====
+const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+const load = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 
 
-const t1points = document.getElementById("team1-score");
-const t2points = document.getElementById("team2-score");
-const time = document.getElementById("time");
+// ===== THEME =====
+const setTheme = (theme) => {
+    document.documentElement.dataset.theme = theme;
+    $("theme-toggle").textContent = theme === "dark" ? "Light mode" : "Dark mode";
+    save("theme", theme);
+};
+
+setTheme(load("theme") === "light" ? "light" : "dark");
+
+$("theme-toggle").addEventListener("click", () => {
+    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
 
 
-//const matchTime = '5:00';
-//let time.textContent = matchTime;
+// ===== SCORES =====
+const changePoints = (el, amount) => {
+    el.textContent = Math.max(0, Number(el.textContent) + amount);
+};
 
-let isRunning = false; // Prevents multiple instances of mainFunction(); running if you spam the Start button
+
+// ===== TEAM NAMES =====
+[1, 2].forEach((n) => {
+    const input = $(`team${n}-name`);
+    const label = $(`team${n}-label`);
+    const fallback = input.value;
+    let previous;
+
+    input.value = load(`team${n}`) || fallback;
+    label.textContent = input.value;
+
+    input.addEventListener("focus", () => { previous = input.value; input.select(); });
+    input.addEventListener("input", () => { label.textContent = input.value || fallback; });
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") input.value = previous;
+        if (e.key === "Enter" || e.key === "Escape") input.blur();
+    });
+    input.addEventListener("blur", () => {
+        input.value = input.value.trim() || fallback;
+        label.textContent = input.value;
+        save(`team${n}`, input.value);
+    });
+});
+
+
+// ===== TIMER =====
+let matchLength = Number(load("matchLength")) || 300; // seconds
+let remaining = matchLength * 1000;                   // milliseconds
+let endsAt = 0;
+let ticker = null;
+
+let isRunning = false;
 let isPaused = false;
-let isReset = false;
 
+const format = (totalSeconds) => {
+    const m = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+    const s = String(totalSeconds % 60).padStart(2, "0");
+    return `${m}:${s}`;
+};
 
-const increasePoints = (pointValue) => {
-    let numPoints = Number(pointValue.textContent)
-    numPoints += 1;
-    pointValue.textContent = numPoints;
-}
+// Accepts "7:30", or "7" (= 7 minutes). Returns seconds, or null if invalid.
+const parseTime = (text) => {
+    const match = text.trim().match(/^(\d{1,2})(?::([0-5]?\d))?$/);
+    if (!match) return null;
+    const total = Number(match[1]) * 60 + Number(match[2] || 0);
+    return total > 0 ? total : null;
+};
 
-const decreasePoints = (pointValue) => {
-    if (pointValue.textContent > 0) {
-        pointValue.textContent -= 1;
-    }
-}
+const render = () => {
+    const finished = remaining <= 0;
+    if (document.activeElement !== time) time.value = format(Math.ceil(remaining / 1000));
 
-const resetPoints = (pointValue) => {
-    pointValue.textContent = 0;
-}
+    $("time-status").textContent =
+        finished ? "Full time" : isRunning ? "Live" : isPaused ? "Paused" : "Ready";
+    $("time-display").classList.toggle("finished", finished);
 
+    $("time-start").textContent = isPaused ? "Resume" : "Start";
+    $("time-start").disabled = isRunning || finished;
+    $("time-pause").disabled = !isRunning;
+};
 
-const startTime = () => {
-    async function mainFunction() {
-        return new Promise((resolve) => { // The way this loops is this function is a promise, so that it can be broken via resolving
+const stopTicker = () => {
+    clearInterval(ticker);
+    isRunning = false;
+};
 
-            // ===== FORMATTING & TIMER PROGRESSION FUNCTION =====
-            const formatTimeAndProgressTimer = async (callback, minutes, seconds) => {
-                if (minutes > 0 && seconds == 0) { // To prevent -1 seconds
-                    minutes -= 1;
-                    seconds = 59;
-
-                    if (minutes <= 10) minutes = "0" + String(minutes); // If either seconds or min are less than 0, add a 0 at the front, for formatting
-                }
-                else if (seconds > 0) {
-                    seconds -= 1;
-                    if (minutes <= 10) minutes = "0" + String(minutes);
-                    if (seconds <= 10) seconds = "0" + String(seconds);
-                }
-                
-                else {
-                    console.log(`Tf happened??`);
-                    await setTimeout(callback, 5000);
-                }
-
-                time.textContent = minutes + ':' + seconds;
-                await setTimeout(callback, 1000); // Loop logic. Keeps repeating the function every 1 s until resolved
-            }
-
-
-            // ===== MAIN LOOPING FUNCTION =====
-            const loop = async () => { // Defines the secondary function we run in a loop
-                const timeSplit = time.textContent.split(":");
-                let minutes = Number(timeSplit[0]);
-                let seconds = Number(timeSplit[1]);
-
-
-                if (isPaused) { // Activates if pause button is pressed
-                    await setTimeout(loop, 1000);
-                }
-                else if (isReset) { // Activates if reset button is pressed
-                    time.textContent = '05:00';
-                    isRunning = false;
-                    isReset = false;
-                    resolve();
-                }
-                else if (minutes == 0 && seconds == 0) {
-                    resolve(); // resolve(); ends the promise loop when time is done
-                }
-                else { // Any other case would have to deal with the formatting, or is an exception
-                    formatTimeAndProgressTimer(loop, minutes, seconds);
-                }
-            }
-            loop(); // Starts the secondary function
-        });
-    }
-
-    if (!isRunning) {
-        mainFunction(); // This is what STARTS the loop
-        isRunning = true;
-        console.log('Loop has started chat');
-    }
-    console.log('WHOOPS, function aint running');
-}
-
-const pauseTime = async () => {
-    if (!isPaused) {
-        isPaused = true;
-    }
-    else {
+const tick = () => {
+    remaining = Math.max(0, endsAt - Date.now());
+    if (remaining === 0) {
+        stopTicker();
         isPaused = false;
     }
-}
+    render();
+};
 
-const resetTime = async () => {
-    if (!isReset) isReset = true;
-}
+const startTime = () => {
+    if (isRunning || remaining <= 0) return; // no double timers
+    isRunning = true;
+    isPaused = false;
+    endsAt = Date.now() + remaining;
+    ticker = setInterval(tick, 200);
+    render();
+};
+
+const pauseTime = () => {
+    if (!isRunning) return;
+    remaining = Math.max(0, endsAt - Date.now());
+    stopTicker();
+    isPaused = remaining > 0;
+    render();
+};
+
+const resetTime = () => {
+    stopTicker();
+    isPaused = false;
+    remaining = matchLength * 1000;
+    render();
+};
 
 
+// ===== EDITING THE CLOCK =====
+let cancelEdit = false;
+let timeBefore = "";
 
-document.getElementById("team1-plus").addEventListener("click", () => { increasePoints(t1points) });
-document.getElementById("team1-minus").addEventListener("click", () => { decreasePoints(t1points) });
-document.getElementById("team1-reset").addEventListener("click", () => { resetPoints(t1points) });
+time.addEventListener("focus", () => {
+    pauseTime();          // clicking the clock pauses it
+    timeBefore = time.value;
+    cancelEdit = false;
+    time.select();
+});
 
-document.getElementById("team2-plus").addEventListener("click", () => { increasePoints(t2points) });
-document.getElementById("team2-minus").addEventListener("click", () => { decreasePoints(t2points) });
-document.getElementById("team2-reset").addEventListener("click", () => { resetPoints(t2points) });
+time.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cancelEdit = true;
+    if (e.key === "Enter" || e.key === "Escape") time.blur();
+});
 
-document.getElementById("time-start").addEventListener("click", startTime);
-document.getElementById("time-pause").addEventListener("click", pauseTime);
-document.getElementById("time-reset").addEventListener("click", resetTime);
+time.addEventListener("blur", () => {
+    const seconds = parseTime(time.value);
+    // only apply if it was really changed and is valid
+    if (!cancelEdit && seconds !== null && time.value !== timeBefore) {
+        matchLength = seconds;
+        save("matchLength", seconds);
+        resetTime();
+    } else {
+        render();
+    }
+});
+
+
+// ===== BUTTONS =====
+$("team1-plus").addEventListener("click", () => changePoints(t1points, 1));
+$("team1-minus").addEventListener("click", () => changePoints(t1points, -1));
+$("team1-reset").addEventListener("click", () => { t1points.textContent = 0; });
+
+$("team2-plus").addEventListener("click", () => changePoints(t2points, 1));
+$("team2-minus").addEventListener("click", () => changePoints(t2points, -1));
+$("team2-reset").addEventListener("click", () => { t2points.textContent = 0; });
+
+$("time-start").addEventListener("click", startTime);
+$("time-pause").addEventListener("click", pauseTime);
+$("time-reset").addEventListener("click", resetTime);
+
+render();

@@ -1,30 +1,206 @@
+/* ===== THEME: Colors can be changed here  ===== */
+:root {
+    --team1: #c8243a;
+    --team2: #1d5fd6;
+    --on-team: #ffffff;
+    --font: "Chakra Petch", Arial, sans-serif;
+    --radius: 14px;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d1a17;
+    --surface: #17272a;
+    --text: #eef4f1;
+    --muted: #9db3ad;
+    --line: rgba(255, 255, 255, 0.09);
+    --button: #27393d;
+    --accent: #ffc83d;
+    --on-accent: #1b1400;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #e8efe9;
+    --surface: #ffffff;
+    --text: #13211d;
+    --muted: #52665f;
+    --line: rgba(10, 60, 40, 0.13);
+    --button: #dde6e1;
+    --accent: #8a5a00;
+    --on-accent: #ffffff;
+}
+
+/* ===== BASE ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
 body {
-    font-family: Arial, sans-serif;
-    background-image: url(https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwallpaper-house.com%2Fdata%2Fout%2F7%2Fwallpaper2you_150866.jpg&f=1&nofb=1&ipt=d9431029f90f3db3ca6ac20d6784bb29a85da923d928a42dfc5459e7af6d16d3&ipo=images);
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    background-size: cover;
-}
-
-#scoreboard, #control-panel {
-    background-color: rgb(89, 89, 89);
-    border: 2px solid black;
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
-    margin: 30px, 10px;
-    padding: 20px;
+    flex-direction: column;
+    gap: clamp(8px, 2vh, 20px);
+    padding: clamp(10px, 2vw, 28px);
+    font-family: var(--font);
+    color: var(--text);
+    /* soccer pitch: halfway line + center circle */
+    background:
+        radial-gradient(circle at center, transparent 23vmin, var(--line) 23vmin, var(--line) calc(23vmin + 3px), transparent calc(23vmin + 4px)),
+        linear-gradient(90deg, transparent calc(50% - 1.5px), var(--line) 0, var(--line) calc(50% + 1.5px), transparent 0),
+        var(--bg);
+    background-attachment: fixed;
+}
+
+.header, nav { display: flex; align-items: center; gap: 8px; }
+.header { justify-content: space-between; flex-wrap: wrap; }
+
+nav a, button {
+    font: 700 1rem var(--font);
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 16px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+nav a { color: var(--muted); text-decoration: none; display: flex; align-items: center; }
+nav a[aria-current="page"] { color: var(--text); background: var(--surface); }
+
+button { background: var(--button); color: var(--text); touch-action: manipulation; }
+button:hover:not(:disabled) { filter: brightness(1.15); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: var(--accent); color: var(--on-accent); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 2vh, 20px);
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+/* ===== SCOREBOARD ===== */
+#scoreboard {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "red time blue";
+    gap: clamp(8px, 1.5vw, 24px);
+}
+
+.team {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 2vw, 28px);
+    border-radius: var(--radius);
+    color: var(--on-team);
+}
+
+#team1 { grid-area: red; background: var(--team1); }
+#team2 { grid-area: blue; background: var(--team2); }
+
+.editable {
+    width: 100%;
+    font-family: var(--font);
+    font-weight: 700;
     text-align: center;
-    justify-content: space-evenly;
+    color: inherit;
+    background: transparent;
+    border: 2px dashed transparent;
+    border-radius: 8px;
+    cursor: text;
 }
 
-/*
-#scoreboard div, #control-panel div {
-    
-}
-*/
+.editable:hover { border-color: currentColor; }
+.editable:focus { border-style: solid; border-color: currentColor; }
 
-#team1, #team2 {
-    background-color: rgb(128, 128, 128);
-    border: 1px solid black;
+.team .editable { font-size: clamp(1rem, 9cqi, 3rem); text-overflow: ellipsis; }
+
+.score {
+    font-size: clamp(4rem, min(48cqi, 42vh), 18rem);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+#time-display {
+    grid-area: time;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: clamp(8px, 2vw, 24px);
+}
+
+#time {
+    width: 5.2ch;
+    font-size: clamp(2.5rem, min(9vw, 20vh), 9rem);
+    font-variant-numeric: tabular-nums;
+}
+
+#time-status { color: var(--muted); font-size: clamp(0.9rem, 1.6vw, 1.3rem); }
+#time-display.finished { outline: 4px solid var(--accent); }
+#time-display.finished #time-status { color: var(--accent); }
+
+/* ===== CONTROLS ===== */
+#control-panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 1.5vw, 24px);
+}
+
+.controls {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    text-align: center;
+    border-top: 5px solid var(--muted);
+}
+
+#team1-controls { border-top-color: var(--team1); }
+#team2-controls { border-top-color: var(--team2); }
+
+.controls h3 { margin-bottom: 10px; overflow-wrap: anywhere; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.buttons button { flex: 1 1 70px; }
+
+/* ===== SMALL / PORTRAIT SCREENS ===== */
+@media (max-width: 760px) {
+    #scoreboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
+        grid-template-areas:
+            "time time"
+            "red  blue";
+    }
+
+    #time { font-size: clamp(3.5rem, 20vw, 8rem); }
+
+    #control-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #time-controls { grid-column: 1 / -1; order: -1; }
+    .team-controls .primary { flex-basis: 100%; min-height: 56px; }
+}
+
+
+/* ===== TOP TITLE ===== */
+.title {
+    color: #fff;
+    background: #17272a; /* stays dark so white text shows in light mode too */
+    border-bottom: 4px solid var(--accent);
+    border-radius: var(--radius);
     padding: 10px;
+    text-align: center;
+    font-size: clamp(1.2rem, 4vw, 2.5rem);
+    letter-spacing: 0.08em;
 }

@@ -10,6 +10,5 @@ This will be composed of a simple score readout between two teams, time control,
 
 • Make it less ugly <br>
 • Make the team names and time limit adjustable <br>
-• Format the timer properly <br>
 • Add Sound <br>
 • Make the screens adaptable, like with em instead of px (low priority) <br>

@@ -1,62 +1,80 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robosoccer Scoreboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
   <link rel="stylesheet" href="style.css">
-  <title>Scoreboard</title>
 </head>
 
 <body>
+  <h1 class="title">ROBOSOCCER SCOREBOARD</h1>
 
-  <!-- DIV 1: Main Scoreboard -->
-  <div id="scoreboard">
+  <header class="header">
+    <nav>
+      <a href="index.html" aria-current="page">Scoreboard</a>
+      <a href="config.html">Config</a>
+    </nav>
+    <button type="button" id="theme-toggle">Light mode</button>
+  </header>
 
-    <div id="team1">
-      <h2 id="team1-name">Team 1</h2>
-      <p id="team1-score">0</p>
+  <main>
+    <!-- DIV 1: Main Scoreboard -->
+    <div id="scoreboard">
+      <section id="team1" class="team">
+        <input id="team1-name" class="editable" value="Team Red" maxlength="16" aria-label="Team 1 name"
+          autocomplete="off" spellcheck="false">
+        <p id="team1-score" class="score" aria-live="polite">0</p>
+      </section>
+
+      <div id="time-display">
+        <input id="time" class="editable" value="05:00" maxlength="5" aria-label="Match time (minutes:seconds)"
+          title="Click to set the time" autocomplete="off">
+        <p id="time-status" aria-live="polite">Ready</p>
+      </div>
+
+      <section id="team2" class="team">
+        <input id="team2-name" class="editable" value="Team Blue" maxlength="16" aria-label="Team 2 name"
+          autocomplete="off" spellcheck="false">
+        <p id="team2-score" class="score" aria-live="polite">0</p>
+      </section>
     </div>
 
-    <div id="time-display">
-      <p id="time">05:00</p>
+    <!-- DIV 2: Control Panel -->
+    <div id="control-panel">
+      <div id="team1-controls" class="controls team-controls">
+        <h3 id="team1-label">Team Red</h3>
+        <div class="buttons">
+          <button type="button" id="team1-plus" class="primary">+1</button>
+          <button type="button" id="team1-minus">−1</button>
+          <button type="button" id="team1-reset">Reset</button>
+        </div>
+      </div>
+
+      <div id="time-controls" class="controls">
+        <h3>Time</h3>
+        <div class="buttons">
+          <button type="button" id="time-start" class="primary">Start</button>
+          <button type="button" id="time-pause" disabled>Pause</button>
+          <button type="button" id="time-reset">Reset</button>
+        </div>
+      </div>
+
+      <div id="team2-controls" class="controls team-controls">
+        <h3 id="team2-label">Team Blue</h3>
+        <div class="buttons">
+          <button type="button" id="team2-plus" class="primary">+1</button>
+          <button type="button" id="team2-minus">−1</button>
+          <button type="button" id="team2-reset">Reset</button>
+        </div>
+      </div>
     </div>
+  </main>
 
-    <div id="team2">
-      <h2 id="team2-name">Team 2</h2>
-      <p id="team2-score">0</p>
-    </div>
-
-  </div>
-
-
-  <!-- DIV 2: Control Panel -->
-  <div id="control-panel">
-
-    <div id="team1-controls">
-      <h3>Team 1 Score</h3>
-      <button id="team1-plus">+1</button>
-      <button id="team1-minus">-1</button>
-      <button id="team1-reset">Reset</button>
-    </div>
-
-    <div id="time-controls">
-      <h3>Time</h3>
-      <button id="time-start">Start</button>
-      <button id="time-pause">Pause</button>
-      <button id="time-reset">Reset</button>
-    </div>
-
-    <div id="team2-controls">
-      <h3>Team 2 Score</h3>
-      <button id="team2-plus">+1</button>
-      <button id="team2-minus">-1</button>
-      <button id="team2-reset">Reset</button>
-    </div>
-
-  </div>
-  
-  <script type="module" src="index.js"></script>
+  <script src="index.js" defer></script>
 </body>
 
 </html>
